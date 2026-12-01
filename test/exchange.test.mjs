@@ -111,3 +111,25 @@ test('duplicate names are rejected and the demo uses an independent exchange', a
     server.emit('close');
   }
 });
+
+test('development pages use Vite middleware while API requests use the exchange database', async () => {
+  const server = createSantaServer({
+    databasePath: ':memory:',
+    frontend(request, response) {
+      response.writeHead(200);
+      response.end(JSON.stringify({ page: request.url, dev: true }));
+    },
+  });
+  try {
+    const page = await request(server, '/join/example');
+    assert.equal(page.status, 200);
+    assert.equal(page.data.dev, true);
+    assert.equal(page.data.page, '/join/example');
+    const created = await request(server, '/api/exchanges', { body: { name: 'December crew', people: ['Aditi', 'Sam'] } });
+    assert.equal(created.status, 201);
+    assert.ok(created.data.id);
+    const missing = await request(server, '/api/missing');
+    assert.equal(missing.status, 404);
+    assert.equal(missing.data.dev, undefined);
+  } finally { server.emit('close'); }
+});

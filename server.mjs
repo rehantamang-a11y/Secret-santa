@@ -104,7 +104,7 @@ function sendFile(response, request, filename, contentType) {
   createReadStream(path).on('error', () => response.destroy()).pipe(response);
 }
 
-export function createSantaServer({ databasePath = resolve(root, 'data', 'exchanges.sqlite') } = {}) {
+export function createSantaServer({ databasePath = resolve(root, 'data', 'exchanges.sqlite'), frontend } = {}) {
   if (databasePath !== ':memory:') mkdirSync(dirname(databasePath), { recursive: true });
   const database = new DatabaseSync(databasePath);
   database.exec(`
@@ -184,7 +184,8 @@ export function createSantaServer({ databasePath = resolve(root, 'data', 'exchan
   const server = createServer(async (request, response) => {
     response.setHeader('Referrer-Policy', 'no-referrer');
     response.setHeader('X-Content-Type-Options', 'nosniff');
-    response.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+    const scripts = frontend ? "script-src 'self' 'unsafe-inline'; connect-src 'self' ws:; " : '';
+    response.setHeader('Content-Security-Policy', `default-src 'self'; ${scripts}style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`);
     const { method } = request;
 
     try {
@@ -225,7 +226,13 @@ export function createSantaServer({ databasePath = resolve(root, 'data', 'exchan
         }
       }
 
-      if (api === 'api' || (method !== 'GET' && method !== 'HEAD')) throw new RequestError(404, 'Page not found.');
+      if (api === 'api') throw new RequestError(404, 'Page not found.');
+      if (frontend) {
+        return frontend(request, response, (error) => sendJson(response, error ? 500 : 404, {
+          error: error ? 'The development page could not load. Check the terminal.' : 'Page not found.',
+        }));
+      }
+      if (method !== 'GET' && method !== 'HEAD') throw new RequestError(404, 'Page not found.');
       if (path.startsWith('/assets/')) {
         const asset = path.match(/^\/assets\/[a-zA-Z0-9_.-]+\.([a-z0-9]+)$/);
         if (!asset || !Object.hasOwn(assetTypes, asset[1])) throw new RequestError(404, 'Asset not found.');
@@ -248,6 +255,11 @@ export function listenLocally() {
   const port = Number(process.env.PORT ?? 4173);
   const host = process.env.HOST ?? '127.0.0.1';
   const server = createSantaServer();
+  server.on('error', (error) => {
+    console.error(`Could not start Secret Santa on http://${host}:${port} (${error.code ?? error.message}).`);
+    server.close();
+    process.exitCode = 1;
+  });
   server.listen(port, host, () => console.log(`Secret Santa is running at http://${host}:${port}`));
   return server;
 }

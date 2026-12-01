@@ -93,7 +93,7 @@ export function ExchangeForm() {
 
   return <div className="paper setup-card candy-edge">
     <div className="setup-card-heading">
-      <h2 id="setup-heading">Create your exchange</h2>
+      <h3 id="setup-heading">Your exchange</h3>
       <p>Give your group a name and add at least two guests.</p>
     </div>
     <form onSubmit={create} noValidate>

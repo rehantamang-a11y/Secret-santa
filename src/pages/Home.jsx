@@ -30,7 +30,7 @@ export function Home() {
   return <>
     <section className="hero shell" aria-labelledby="hero-heading">
       <div className="hero-copy">
-        <h1 id="hero-heading">Make it merry.<br/><em>Keep it secret.</em></h1>
+        <h1 id="hero-heading">Good gifts.<br/><em>Great secrets.</em></h1>
         <p>Bring your people together for a Christmas gift exchange. One invite link, one surprise for everyone.</p>
         <div className="hero-actions">
           <a className="button red-button" href="#create"><Icon name="gift" /> Create an exchange</a>
@@ -53,16 +53,14 @@ export function Home() {
       </div>
     </section>
 
-    <section id="create" className="setup" aria-labelledby="setup-heading">
+    <section id="create" className="setup" aria-labelledby="setup-guide-heading">
       <Snowfall className="setup-snow" sparse />
       <div className="setup-inner shell">
-        <ExchangeForm />
         <aside className="setup-guide" aria-labelledby="setup-guide-heading">
-          <div className="setup-letter">
-            <img src="/assets/christmas-letter.webp" alt="" width={850} height={638} loading="lazy" />
+          <div className="setup-intro">
+            <h2 id="setup-guide-heading">Set up the<br/> exchange<span>.</span></h2>
           </div>
           <div className="setup-guide-copy">
-            <h3 id="setup-guide-heading">What happens next?</h3>
             <ol className="setup-steps">
               {steps.map(([icon, title, text]) => <li key={icon}>
                 <span className="step-icon"><Icon name={icon} /></span>
@@ -71,6 +69,7 @@ export function Home() {
             </ol>
           </div>
         </aside>
+        <ExchangeForm />
       </div>
     </section>
   </>;

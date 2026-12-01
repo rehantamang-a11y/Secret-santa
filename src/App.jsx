@@ -4,7 +4,7 @@ import { useNavigation } from './navigation.jsx';
 import { Home } from './pages/Home.jsx';
 import { Exchange, MissingExchange } from './pages/Exchange.jsx';
 
-const title = 'Secret Santa · Make it merry. Keep it secret.';
+const title = 'Secret Santa · Good gifts. Great secrets.';
 
 export function App() {
   const { address } = useNavigation();
